@@ -1,50 +1,79 @@
-# Welcome to your Expo app 👋
+# Лабораторна робота №6. Побудова авторизації та збереження персональних даних у React Native
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Мета роботи
 
-## Get started
+Набути практичних навичок інтеграції авторизації та обробки персональних даних користувача в мобільному застосунку за допомогою Firebase Authentication та Firestore.
 
-1. Install dependencies
+---
+
+## Інструкція запуску
+
+1. **Клонування репозиторію:**
+
+   ```bash
+   git clone https://github.com/IgorLomonosov/rmdlab6.git
+   ```
+
+2. **Встановлення залежностей:**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+3. **Налаштування Firebase:**
+   - Створіть проект у Firebase Console.
+   - Увімкніть Authentication (провайдер Email/Password) та Firestore Database.
+   - Відкрийте файл firebaseConfig.js у корені проекту та замініть конфігураційні ключі на власні.
 
+4. **Запуск застосунку:**
    ```bash
    npx expo start
    ```
+   Для тестування на реальному пристрої відскануйте QR-код через додаток Expo Go (iOS/Android).
 
-In the output, you'll find options to open the app in a
+## Опис реалізованого функціоналу
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Застосунок розроблено згідно з технічними вимогами лабораторної роботи. Використано стек React Native (Expo) + Firebase:
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+1.  **Авторизація користувачів (Firebase Auth):**
+    - **Реєстрація та Вхід:** Реалізовано за допомогою createUserWithEmailAndPassword та signInWithEmailAndPassword.
+    - **Вихід:** Функція signOut.
+    - **Відновлення пароля:** Використано sendPasswordResetEmail для надсилання посилання на пошту.
+    - **Навігація:** Захищена маршрутизація через Expo Router з використанням AuthContext. Неавторизовані користувачі автоматично перенаправляються на екран логіну (Redirect).
+2.  **Персональні дані (Firestore Database):**
+    - Після входу користувач може заповнити свій профіль: Ім'я, Вік, Місто.
+    - Дані зберігаються у колекції users. ID документа відповідає унікальному ідентифікатору uid авторизованого користувача (використано метод setDoc з параметром { merge: true }).
+    - Дані автоматично підтягуються при повторному вході через getDoc.
+3.  **Захист доступу (Security Rules):**
+    - Налаштовано правила Firestore, які дозволяють читати та записувати дані лише власнику документа: allow read, write: if request.auth != null && request.auth.uid == userId;
+4.  **Редагування та видалення облікового запису:**
+    - Редагування профілю відбувається безпосередньо через форму на головному екрані.
+    - Реалізовано кнопку "Видалити акаунт". Перед остаточним видаленням з Firebase Auth (deleteUser) та очищенням даних у Firestore (deleteDoc), система вимагає повторної автентифікації користувача (reauthenticateWithCredential) за допомогою його поточного пароля.
 
-## Get a fresh project
+## Скріншоти застосунку
 
-When you're ready, run:
+**Екран входу:**
 
-```bash
-npm run reset-project
-```
+![Login](./assets/Login.jpg)
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+**Екран реєстрації:**
 
-## Learn more
+![SignUp](./assets/SignUp.jpg)
 
-To learn more about developing your project with Expo, look at the following resources:
+**Екран скидання паролю:**
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+![Reset](./assets/Reset.jpg)
 
-## Join the community
+**Екран профілю і зміни даних користувача:**
 
-Join our community of developers creating universal apps.
+![Profile](./assets/Profile.jpg)
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**Повідомлення про видалення користувача:**
+
+![Delete](./assets/Delete.jpg)
+
+## Висновки
+
+Під час виконання лабораторної роботи було створено повноцінний мобільний застосунок з інтегрованою хмарною інфраструктурою Firebase.
+
+Було засвоєно принципи побудови захищеної навігації за допомогою Expo Router та управління глобальним станом через AuthContext. Практично реалізовано життєвий цикл автентифікації користувача, включаючи реєстрацію, вхід, скидання пароля та безпечне видалення акаунту. Також закріплено навички роботи з NoSQL базою даних Firestore, реалізовано CRUD-операції для профілю користувача та налаштовано базові правила безпеки (Security Rules) для захисту персональних даних на рівні сервера. Окрім логіки, застосунок отримав адаптивний дизайн, що коректно працює на різних мобільних платформах.
